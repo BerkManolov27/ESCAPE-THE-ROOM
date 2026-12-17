@@ -1,0 +1,126 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
+
+:root {
+  color-scheme: dark;
+  font-family: 'DM Sans', sans-serif;
+  color: #f5f2e9;
+  background: #101725;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --gold: #e7bd72;
+  --glass: rgba(15, 23, 35, 0.76);
+  --line: rgba(234, 213, 171, 0.2);
+}
+
+* { box-sizing: border-box; }
+html, body, #scene-container { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { background: #101725; color: #f5f2e9; }
+#scene-container { position: fixed; inset: 0; }
+#scene-container canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+#crosshair {
+  position: fixed; z-index: 10; top: 50%; left: 50%; width: 18px; height: 18px;
+  display: grid; place-items: center; transform: translate(-50%, -50%);
+  color: rgba(255, 246, 220, 0.9); font-size: 19px; line-height: 1;
+  text-shadow: 0 1px 5px #000; pointer-events: none; transition: color 160ms ease, transform 160ms ease;
+}
+#crosshair.active { color: #ffd783; transform: translate(-50%, -50%) scale(1.45); }
+#interaction-prompt {
+  position: fixed; z-index: 12; left: 50%; top: calc(50% + 28px); transform: translateX(-50%);
+  padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px;
+  background: rgba(12, 18, 28, 0.88); color: #f8f3e8; font-size: 12px; letter-spacing: 0.02em;
+  opacity: 0; pointer-events: none; transition: opacity 150ms ease, transform 150ms ease;
+  white-space: nowrap; backdrop-filter: blur(12px);
+}
+#interaction-prompt.visible { opacity: 1; transform: translate(-50%, 0); }
+#interaction-prompt kbd { color: #1c2028; background: var(--gold); border: 0; margin-right: 5px; }
+
+#hud {
+  position: fixed; z-index: 15; inset: 18px 20px auto;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; pointer-events: none;
+}
+#inventory-panel, #clues-panel {
+  width: min(300px, 30vw); max-height: min(36vh, 300px); overflow: auto;
+  padding: 14px 16px; border: 1px solid rgba(234, 213, 171, 0.18); border-radius: 13px;
+  background: var(--glass); box-shadow: 0 14px 42px rgba(2, 8, 18, 0.22);
+  backdrop-filter: blur(14px); pointer-events: auto;
+}
+#inventory-panel h2, #clues-panel h2 {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
+  color: #fff6e5; font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+}
+#inventory-count, #clue-count {
+  margin-left: auto; min-width: 22px; padding: 2px 6px; border-radius: 999px;
+  background: rgba(231, 189, 114, 0.16); color: var(--gold); text-align: center; font-size: 10px;
+}
+.panel-icon { color: var(--gold); font-size: 16px; }
+#inventory-list, #clues-list { display: flex; flex-direction: column; gap: 7px; list-style: none; margin: 0; padding: 0; }
+#inventory-list li, #clues-list li {
+  padding: 8px 9px; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px;
+  background: rgba(255,255,255,0.035); color: #d6d7da; font-size: 11px; line-height: 1.5;
+}
+#clues-list li { cursor: pointer; transition: background 150ms ease; }
+#clues-list li:hover { background: rgba(231,189,114,0.1); }
+
+.status-box {
+  position: fixed; z-index: 20; bottom: 24px; left: 50%; max-width: min(650px, 90vw);
+  transform: translateX(-50%); padding: 11px 17px; border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 10px; background: rgba(12,18,28,0.86); color: #ece9e1; text-align: center;
+  font-size: 12px; line-height: 1.55; box-shadow: 0 10px 34px rgba(0,0,0,0.2); backdrop-filter: blur(12px);
+}
+.status-box.solved { border-color: rgba(90, 190, 132, 0.55); color: #a9edc3; }
+.status-box.error { border-color: rgba(236, 111, 100, 0.6); color: #ffc0b7; }
+
+.overlay, .modal {
+  position: fixed; z-index: 30; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: linear-gradient(115deg, rgba(7,13,22,0.72), rgba(7,13,22,0.45)),
+    radial-gradient(ellipse at 70% 50%, rgba(196,140,68,0.11), transparent 55%);
+  backdrop-filter: blur(3px);
+}
+.card, .modal-card {
+  position: relative; width: min(600px, 94vw); padding: clamp(26px, 5vw, 48px);
+  border: 1px solid rgba(231,189,114,0.28); border-radius: 22px;
+  background: linear-gradient(145deg, rgba(31,40,54,0.97), rgba(16,23,35,0.97));
+  box-shadow: 0 28px 90px rgba(0,0,0,0.48), inset 0 1px rgba(255,255,255,0.05);
+}
+.card::before { content: ''; position: absolute; inset: 9px; border: 1px solid rgba(231,189,114,0.09); border-radius: 15px; pointer-events: none; }
+.eyebrow { display: flex; align-items: center; gap: 9px; margin-bottom: 20px; color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: 0.2em; }
+.eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 13px var(--gold); }
+.card h1, .modal-card h2 { margin: 0 0 15px; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(34px, 6vw, 54px); line-height: 1.08; letter-spacing: -0.035em; }
+.card h1 em { color: var(--gold); font-weight: 500; }
+.card p { max-width: 460px; margin: 0 0 24px; color: #c3c6cd; font-size: 14px; line-height: 1.8; }
+.control-guide { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.control-guide span { display: inline-flex; align-items: center; gap: 4px; padding: 7px 9px; border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; color: #c8cbd1; font-size: 10px; }
+kbd { display: inline-block; padding: 3px 6px; border: 1px solid rgba(231,189,114,0.38); border-radius: 4px; color: #f8db9c; background: rgba(231,189,114,0.08); font: inherit; font-size: 9px; }
+button { font: inherit; }
+#start-btn, #puzzle-form button, #restart-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 48px;
+  padding: 0 16px; border: 1px solid #f1ce8e; border-radius: 9px; background: linear-gradient(115deg, #edc77f, #d6a652);
+  color: #201a12; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform 160ms ease, filter 160ms ease;
+}
+#start-btn:hover, #puzzle-form button:hover, #restart-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+#start-btn b { font-size: 18px; }
+.card-footnote { margin-top: 21px; color: #777e88; font-size: 8px; letter-spacing: 0.16em; }
+.modal { background: rgba(5,9,15,0.76); }
+.modal-card { width: min(450px, 94vw); padding: 30px; }
+.modal-card h2 { padding-right: 22px; font-size: 27px; }
+#puzzle-content { color: #c3c6cd; font-size: 13px; line-height: 1.7; }
+#close-puzzle-btn { position: absolute; top: 17px; right: 18px; border: 0; background: transparent; color: #c6c1b6; font-size: 20px; cursor: pointer; }
+#puzzle-form { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+#puzzle-form label { color: #e7bd72; font-size: 11px; }
+#puzzle-input { padding: 12px; border: 1px solid rgba(231,189,114,0.3); border-radius: 8px; outline: none; background: #111925; color: #fff; font: inherit; font-size: 18px; letter-spacing: 0.3em; }
+#puzzle-input:focus { border-color: var(--gold); }
+#puzzle-form button { justify-content: center; }
+.hidden { display: none !important; }
+
+@media (max-width: 680px) {
+  #hud { inset: 10px 10px auto; }
+  #inventory-panel, #clues-panel { width: min(47vw, 240px); max-height: 28vh; padding: 10px; }
+  #inventory-panel h2, #clues-panel h2 { font-size: 10px; }
+  #inventory-list li, #clues-list li { font-size: 10px; }
+  .status-box { bottom: 14px; font-size: 11px; }
+  .card p { font-size: 13px; }
+  .control-guide { gap: 6px; }
+  .control-guide span { font-size: 9px; }
+}

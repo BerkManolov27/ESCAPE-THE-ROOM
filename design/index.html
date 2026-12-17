@@ -3,27 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ESCAPE THE ROOM</title>
-  <link rel="stylesheet" href="./style.css" />
+  <title>Обсерваторията на часовникаря — 3D Escape Room</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Създай начален екран с бутон за старт на играта -->
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> 3D ESCAPE EXPERIENCE</div>
+      <h1>Обсерваторията<br /><em>на часовникаря</em></h1>
+      <p>Старият часовник е спрял. Намери скритите улики, подреди механизмите и отключи вратата, преди времето да изтече.</p>
+      <div class="control-guide" aria-label="Управление">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> движение</span>
+        <span><kbd>Мишка</kbd> огледай се</span>
+        <span><kbd>Клик</kbd> / <kbd>E</kbd> действие</span>
+      </div>
+      <button id="start-btn" type="button"><span>Влез в обсерваторията</span><b aria-hidden="true">↗</b></button>
+      <div class="card-footnote">НАЙ-ДОБРО С ИЗПОЛЗВАНЕ НА СЛУШАЛКИ</div>
+    </div>
+  </div>
 
-  <!-- Създай контейнер за 3D сцената -->
+  <div id="scene-container"></div>
 
-  <!-- Създай центриран мерник за първо лице -->
+  <div id="crosshair" aria-hidden="true">+</div>
+  <div id="interaction-prompt" aria-live="polite"></div>
 
-  <!-- Създай HUD интерфейс за намерени предмети и улики -->
+  <aside id="hud">
+    <section id="inventory-panel">
+      <h2><span class="panel-icon">◇</span> Инвентар <span id="inventory-count">0</span></h2>
+      <ul id="inventory-list"></ul>
+    </section>
 
-  <!-- Създай модален панел за загадки и форми за въвеждане на код/стойности -->
+    <section id="clues-panel">
+      <h2><span class="panel-icon">✧</span> Дневник с улики <span id="clue-count">1</span></h2>
+      <ul id="clues-list"></ul>
+    </section>
+  </aside>
 
-  <!-- Създай финален екран за успешно бягство и бутон за рестарт -->
+  <div id="status-message" class="status-box" aria-live="polite"></div>
 
-  <!-- Зареди библиотеката (напр. Three.js) и своите JS модули. -->
-  <script type="module" src="../logic/state.js"></script>
-  <script type="module" src="../logic/puzzles.js"></script>
-  <script type="module" src="../logic/controls.js"></script>
-  <script type="module" src="../logic/events.js"></script>
-  <script type="module" src="../logic/main.js"></script>
+  <div id="puzzle-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div id="puzzle-card" class="modal-card">
+      <button id="close-puzzle-btn" type="button">✕</button>
+      <h2 id="puzzle-title">Загадка</h2>
+      <div id="puzzle-content"></div>
+      <form id="puzzle-form" class="hidden">
+        <label id="puzzle-label" for="puzzle-input">Въведи стойност:</label>
+        <input id="puzzle-input" name="answer" type="text" autocomplete="off" />
+        <button type="submit">Потвърди</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <h1>Успя да избягаш!</h1>
+      <p id="end-summary">Отключи изходната врата на обсерваторията.</p>
+      <button id="restart-btn" type="button">Играй отново</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="../logic/state.js"></script>
+  <script src="../logic/scene.js"></script>
+  <script src="../logic/controls.js"></script>
+  <script src="../logic/events.js"></script>
+  <script src="../logic/puzzles.js"></script>
+  <script src="../logic/main.js"></script>
 </body>
 </html>

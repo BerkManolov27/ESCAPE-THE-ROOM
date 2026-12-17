@@ -9,7 +9,7 @@ function createInitialState() {
     player: {
       x: 0,
       y: 1.65,
-      z: 4.35,
+      z: 3.9,
       yaw: 0,
       pitch: 0,
       radius: 0.42,

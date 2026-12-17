@@ -7,20 +7,20 @@ function setStatus(text, type = 'info') {
   if (type === 'error') box.classList.add('error');
 }
 
-function openSafeModal() {
+function openEscapePodModal() {
   const modal = document.getElementById('puzzle-modal');
   const title = document.getElementById('puzzle-title');
   const content = document.getElementById('puzzle-content');
   const form = document.getElementById('puzzle-form');
   const input = document.getElementById('puzzle-input');
 
-  gameState.activePuzzleId = 'safe_box';
+  gameState.activePuzzleId = 'floor_hatch';
   if (document.pointerLockElement) {
     document.exitPointerLock();
   }
 
-  title.textContent = 'Сейф с кодов панел';
-  content.textContent = 'Въведи трицифрения код, събран от уликите в стаята.';
+  title.textContent = 'Последователност за капсулата';
+  content.textContent = 'Събери записите за кислорода, реактора и навигацията. Подреди цифрите в този ред, за да активираш капсулата.';
   form.classList.remove('hidden');
   input.value = '';
   modal.classList.remove('hidden');
@@ -44,11 +44,10 @@ function interactionHint(target) {
   if (!target) return '';
 
   const hints = {
-    wall_clock: 'Колелце / ↑ ↓',
-    desk_lamp: 'Колелце за яркост',
-    globe: 'Кликни, за да завъртиш',
-    music_box: 'Клавиши 1 → 3 → 2',
-    safe_box: 'Кликни, за да въведеш кода'
+    floor_hatch: 'Въведи кода за старт',
+    oxygen_terminal: 'Прочети телеметрията за кислорода',
+    power_terminal: 'Прочети данните за реактора',
+    nav_terminal: 'Прочети орбиталния дневник'
   };
 
   return hints[target.userData.puzzleId] || 'Кликни или натисни E';
@@ -68,9 +67,7 @@ function updateInteractionPrompt() {
   if (!target) return;
 
   const key = document.createElement('kbd');
-  key.textContent = ['wall_clock', 'desk_lamp', 'globe', 'music_box'].includes(target.userData.puzzleId)
-    ? 'E'
-    : 'E / CLICK';
+  key.textContent = 'E / CLICK';
   const label = document.createElement('span');
   label.textContent = ` ${target.userData.title} · ${interactionHint(target)}`;
   prompt.append(key, label);
@@ -80,24 +77,18 @@ function interactWithTarget(target) {
   if (!target) return;
 
   const puzzleId = target.userData.puzzleId;
-  if (puzzleId === 'safe_box') {
+  if (puzzleId === 'floor_hatch') {
     const check = canInteractWithPuzzle(puzzleId);
     if (!check.allowed) {
       gameState.attempts += 1;
       setStatus(check.message, 'error');
     } else {
-      openSafeModal();
+      openEscapePodModal();
     }
     return;
   }
 
-  if (puzzleId === 'wall_clock' || puzzleId === 'music_box') {
-    setStatus(`${target.userData.title}: ${interactionHint(target)}`, 'info');
-    return;
-  }
-
-  const payload = puzzleId === 'globe' ? { deltaAngle: 0.72 } : {};
-  const result = evaluatePuzzleInteraction(puzzleId, payload);
+  const result = evaluatePuzzleInteraction(puzzleId);
   setStatus(result.message, result.type);
   renderUI();
 }
@@ -147,35 +138,6 @@ function registerGameEvents() {
     lastLookY = null;
   });
 
-  // Wheel adjusts the currently targeted mechanism.
-  window.addEventListener(
-    'wheel',
-    (event) => {
-      if (!gameState.started || gameState.escaped || gameState.activePuzzleId) return;
-
-      const targeted = getTargetedObject();
-      if (!targeted) return;
-
-      if (targeted.userData.puzzleId === 'wall_clock') {
-        const step = event.deltaY > 0 ? 5 : -5;
-        const res = evaluatePuzzleInteraction('wall_clock', { minuteDelta: step });
-        setStatus(res.message, res.type);
-        renderUI();
-      } else if (targeted.userData.puzzleId === 'desk_lamp') {
-        const delta = event.deltaY < 0 ? 0.2 : -0.2;
-        const res = evaluatePuzzleInteraction('desk_lamp', { wheelDelta: delta });
-        setStatus(res.message, res.type);
-        renderUI();
-      } else if (targeted.userData.puzzleId === 'globe') {
-        const deltaAngle = event.deltaY > 0 ? 0.32 : -0.32;
-        const res = evaluatePuzzleInteraction('globe', { deltaAngle });
-        setStatus(res.message, res.type);
-        renderUI();
-      }
-    },
-    { passive: true }
-  );
-
   // 5 & 6. Keyboard events: keydown и keyup
   window.addEventListener('keydown', (event) => {
     gameState.keysPressed[event.code] = true;
@@ -196,27 +158,6 @@ function registerGameEvents() {
       return;
     }
 
-    // Последователност за музикалната кутия (1 -> 3 -> 2)
-    if (['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
-      const targeted = getTargetedObject();
-      if (targeted && targeted.userData.puzzleId === 'music_box') {
-        const res = evaluatePuzzleInteraction('music_box', { keyCode: event.code });
-        setStatus(res.message, res.type);
-        renderUI();
-      }
-    }
-
-    // Стрелки за часовата стрелка на стенен часовник
-    if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
-      const targeted = getTargetedObject();
-      if (targeted && targeted.userData.puzzleId === 'wall_clock') {
-        event.preventDefault();
-        const hourDelta = event.code === 'ArrowUp' ? 1 : -1;
-        const res = evaluatePuzzleInteraction('wall_clock', { hourDelta });
-        setStatus(res.message, res.type);
-        renderUI();
-      }
-    }
   });
 
   window.addEventListener('keyup', (event) => {
@@ -225,7 +166,7 @@ function registerGameEvents() {
     gameState.player.holdKeyE = Boolean(gameState.keysPressed['KeyE']);
   });
 
-  // Mouse motion looks around; globe rotation uses clicks or the wheel.
+  // Mouse motion looks around the station.
   window.addEventListener('pointermove', (event) => {
     if (!gameState.started || gameState.escaped || gameState.activePuzzleId) return;
 
@@ -244,22 +185,6 @@ function registerGameEvents() {
       lastLookY = null;
     }
 
-    // Проверка за задържан поглед върху картината „Затъмнението“
-    const targeted = getTargetedObject();
-    if (targeted && targeted.userData.puzzleId === 'painting') {
-      if (!gameState.pointerHoverStart) {
-        gameState.pointerHoverStart = performance.now();
-      } else if (
-        performance.now() - gameState.pointerHoverStart >= 1500 &&
-        !gameState.puzzles.paintingRevealed
-      ) {
-        const res = evaluatePuzzleInteraction('painting');
-        setStatus(res.message, res.type);
-        renderUI();
-      }
-    } else {
-      gameState.pointerHoverStart = null;
-    }
   });
 
   // 10, 11, 12. Form events: input, change, submit
@@ -275,9 +200,9 @@ function registerGameEvents() {
 
   puzzleForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (gameState.activePuzzleId !== 'safe_box') return;
+    if (gameState.activePuzzleId !== 'floor_hatch') return;
 
-    const res = evaluatePuzzleInteraction('safe_box', { code: puzzleInput.value });
+    const res = evaluatePuzzleInteraction('floor_hatch', { code: puzzleInput.value });
     setStatus(res.message, res.type);
     renderUI();
 

@@ -5,7 +5,7 @@ function initGame() {
   initScene(container);
   registerGameEvents();
   renderUI();
-  setStatus('Натисни „Започни играта“, за да влезеш в обсерваторията.');
+  setStatus('Натисни „Стартирай мисията“, за да влезеш в орбиталната станция.');
   lastFrameTime = performance.now();
   requestAnimationFrame(gameLoop);
 }
@@ -19,17 +19,6 @@ function startOrRestartGame() {
     sceneContext.camera.position.set(gameState.player.x, gameState.player.y, gameState.player.z);
     sceneContext.camera.rotation.set(0, 0, 0);
   }
-  if (sceneContext.clockMinuteHand) {
-    sceneContext.clockMinuteHand.rotation.z = -(gameState.clockState.minute / 60) * Math.PI * 2;
-  }
-  if (sceneContext.clockHourHand) {
-    sceneContext.clockHourHand.rotation.z =
-      -((gameState.clockState.hour + gameState.clockState.minute / 60) / 12) * Math.PI * 2;
-  }
-  if (sceneContext.globeMesh) sceneContext.globeMesh.rotation.y = 0;
-  if (sceneContext.globeWire) sceneContext.globeWire.rotation.y = 0;
-  if (sceneContext.lampLight) sceneContext.lampLight.intensity = gameState.lampIntensity;
-
   document.getElementById('start-screen').classList.add('hidden');
   document.getElementById('end-screen').classList.add('hidden');
   closePuzzleModal();
@@ -40,7 +29,7 @@ function startOrRestartGame() {
   }
 
   renderUI();
-  setStatus('Изследвай стаята (W A S D + мишка). Открий уликите и отключи вратата.');
+  setStatus('Мис Иванжела вече е избягала. Намери трите системни записа и активирай спасителната капсула.');
 }
 
 function gameLoop(timestamp) {
@@ -57,10 +46,6 @@ function gameLoop(timestamp) {
 
   if (sceneContext.renderer && sceneContext.scene && sceneContext.camera) {
     sceneContext.renderer.render(sceneContext.scene, sceneContext.camera);
-  }
-
-  if (gameState.escaped) {
-    renderUI();
   }
 
   requestAnimationFrame(gameLoop);

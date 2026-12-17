@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Обсерваторията на часовникаря — 3D Escape Room</title>
+  <title>Орбитална станция — 3D Escape Room</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="start-screen" class="overlay">
     <div class="card">
       <div class="eyebrow"><span class="eyebrow-dot"></span> 3D ESCAPE EXPERIENCE</div>
-      <h1>Обсерваторията<br /><em>на часовникаря</em></h1>
-      <p>Старият часовник е спрял. Намери скритите улики, подреди механизмите и отключи вратата, преди времето да изтече.</p>
+      <h1>Последният отсек<br /><em>на станция Орфей</em></h1>
+      <p>Мис Иванжела вече е успяла да избяга от станцията. Твоята спасителна капсула още е заключена — събери данните от системите и реши кода, за да я активираш.</p>
       <div class="control-guide" aria-label="Управление">
         <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> движение</span>
         <span><kbd>Мишка</kbd> огледай се</span>
         <span><kbd>Клик</kbd> / <kbd>E</kbd> действие</span>
       </div>
-      <button id="start-btn" type="button"><span>Влез в обсерваторията</span><b aria-hidden="true">↗</b></button>
-      <div class="card-footnote">НАЙ-ДОБРО С ИЗПОЛЗВАНЕ НА СЛУШАЛКИ</div>
+      <button id="start-btn" type="button"><span>Стартирай мисията</span><b aria-hidden="true">↗</b></button>
+      <div class="card-footnote">СТАНЦИЯ ОРФЕЙ · ЕВАКУАЦИОНЕН ПРОТОКОЛ 03</div>
     </div>
   </div>
 
@@ -34,7 +34,7 @@
     </section>
 
     <section id="clues-panel">
-      <h2><span class="panel-icon">✧</span> Дневник с улики <span id="clue-count">1</span></h2>
+      <h2><span class="panel-icon">✧</span> Корабен дневник <span id="clue-count">0</span></h2>
       <ul id="clues-list"></ul>
     </section>
   </aside>
@@ -47,18 +47,18 @@
       <h2 id="puzzle-title">Загадка</h2>
       <div id="puzzle-content"></div>
       <form id="puzzle-form" class="hidden">
-        <label id="puzzle-label" for="puzzle-input">Въведи стойност:</label>
-        <input id="puzzle-input" name="answer" type="text" autocomplete="off" />
-        <button type="submit">Потвърди</button>
+        <label id="puzzle-label" for="puzzle-input">Въведи 3-цифрения код:</label>
+        <input id="puzzle-input" name="answer" type="text" inputmode="numeric" maxlength="3" autocomplete="off" />
+        <button type="submit">Активирай капсулата</button>
       </form>
     </div>
   </div>
 
   <div id="end-screen" class="overlay hidden">
     <div class="card">
-      <h1>Успя да избягаш!</h1>
-      <p id="end-summary">Отключи изходната врата на обсерваторията.</p>
-      <button id="restart-btn" type="button">Играй отново</button>
+      <h1>Капсулата е активирана!</h1>
+      <p id="end-summary">Напусна станция Орфей и се насочи към безопасна орбита.</p>
+      <button id="restart-btn" type="button">Нова мисия</button>
     </div>
   </div>
 

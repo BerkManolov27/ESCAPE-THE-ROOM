@@ -56,7 +56,8 @@ function updatePlayerMovement(deltaSeconds) {
     targetZ = (targetZ / length) * speed;
   }
 
-  const response = 1 - Math.exp(-12 * deltaSeconds);
+  // Magnetic boots keep movement controlled in the station's low gravity.
+  const response = 1 - Math.exp(-9 * deltaSeconds);
   player.velocityX += (targetX - player.velocityX) * response;
   player.velocityZ += (targetZ - player.velocityZ) * response;
   if (Math.abs(player.velocityX) < 0.012) player.velocityX = 0;
@@ -81,7 +82,7 @@ function updatePlayerMovement(deltaSeconds) {
 
   if (sceneContext.camera) {
     sceneContext.camera.position.x = player.x;
-    sceneContext.camera.position.y = player.y + Math.sin(player.bobPhase) * 0.035 * player.cameraBob;
+    sceneContext.camera.position.y = player.y + Math.sin(player.bobPhase) * 0.018 * player.cameraBob;
     sceneContext.camera.position.z = player.z;
   }
 }

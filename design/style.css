@@ -94,12 +94,12 @@ body { background: #101725; color: #f5f2e9; }
 .control-guide span { display: inline-flex; align-items: center; gap: 4px; padding: 7px 9px; border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; color: #c8cbd1; font-size: 10px; }
 kbd { display: inline-block; padding: 3px 6px; border: 1px solid rgba(231,189,114,0.38); border-radius: 4px; color: #f8db9c; background: rgba(231,189,114,0.08); font: inherit; font-size: 9px; }
 button { font: inherit; }
-#start-btn, #puzzle-form button, #restart-btn {
+#start-btn, .puzzle-confirm, #restart-btn {
   display: flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 48px;
   padding: 0 16px; border: 1px solid #9deafa; border-radius: 9px; background: linear-gradient(115deg, #8ee8f5, #48a9d8);
   color: #031420; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform 160ms ease, filter 160ms ease;
 }
-#start-btn:hover, #puzzle-form button:hover, #restart-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+#start-btn:hover, .puzzle-confirm:hover, #restart-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
 #start-btn b { font-size: 18px; }
 .card-footnote { margin-top: 21px; color: #777e88; font-size: 8px; letter-spacing: 0.16em; }
 .modal { background: rgba(5,9,15,0.76); }
@@ -107,11 +107,6 @@ button { font: inherit; }
 .modal-card h2 { padding-right: 22px; font-size: 27px; }
 #puzzle-content { color: #c3c6cd; font-size: 13px; line-height: 1.7; }
 #close-puzzle-btn { position: absolute; top: 17px; right: 18px; border: 0; background: transparent; color: #c6c1b6; font-size: 20px; cursor: pointer; }
-#puzzle-form { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
-#puzzle-form label { color: #71d8f3; font-size: 11px; }
-#puzzle-input { padding: 12px; border: 1px solid rgba(113,216,243,0.3); border-radius: 8px; outline: none; background: #071726; color: #fff; font: inherit; font-size: 18px; letter-spacing: 0.3em; }
-#puzzle-input:focus { border-color: var(--gold); }
-#puzzle-form button { justify-content: center; }
 .hidden { display: none !important; }
 
 @media (max-width: 680px) {
@@ -124,3 +119,80 @@ button { font: inherit; }
   .control-guide { gap: 6px; }
   .control-guide span { font-size: 9px; }
 }
+
+/* Command-deck visual system */
+body {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(12, 72, 111, 0.18), transparent 34%),
+    linear-gradient(135deg, #020611 0%, #06111f 48%, #02050c 100%);
+}
+body::before {
+  content: '';
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgba(115, 224, 255, 0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(115, 224, 255, 0.018) 1px, transparent 1px);
+  background-size: 4px 4px, 80px 80px;
+  mix-blend-mode: screen;
+  opacity: .4;
+}
+#mission-strip {
+  position: fixed; z-index: 16; top: 18px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: space-between; gap: clamp(20px, 5vw, 90px);
+  width: min(660px, calc(100vw - 40px)); padding: 10px 14px;
+  border: 1px solid rgba(113,216,243,.22); border-radius: 4px;
+  background: linear-gradient(90deg, rgba(2, 15, 29, .92), rgba(8, 29, 46, .74), rgba(2, 15, 29, .92));
+  box-shadow: 0 0 24px rgba(0, 164, 255, .09), inset 0 0 20px rgba(0, 195, 255, .04);
+  backdrop-filter: blur(14px); pointer-events: none; font-family: 'Orbitron', sans-serif;
+  letter-spacing: .12em; font-size: 9px; color: #b8d9e7;
+}
+.mission-brand, .mission-state { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.mission-brand { color: #ecfbff; font-weight: 700; }
+.mission-brand small { display: block; color: #60899b; font-size: 6px; letter-spacing: .22em; margin-top: 3px; }
+.brand-mark { color: var(--gold); font-size: 18px; text-shadow: 0 0 14px var(--gold); }
+.mission-state b { color: #7de8ff; font-weight: 600; }
+.mission-state i { height: 14px; width: 1px; background: rgba(155, 227, 247, .25); }
+.signal-dot, .live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #68efb2; box-shadow: 0 0 10px #68efb2; }
+#hud { top: 84px; inset-inline: 20px; }
+#inventory-panel, #clues-panel { border-radius: 4px; background: linear-gradient(145deg, rgba(3, 18, 31, .84), rgba(3, 10, 21, .68)); box-shadow: 0 16px 55px rgba(0, 5, 15, .34), inset 0 1px rgba(178, 240, 255, .07); }
+#inventory-panel::before, #clues-panel::before { content: ''; display: block; width: 30px; border-top: 2px solid var(--gold); margin-bottom: 10px; box-shadow: 0 0 10px var(--gold); }
+#inventory-panel h2, #clues-panel h2 { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: .13em; color: #bed9e5; }
+#inventory-list li, #clues-list li { border-radius: 3px; border-color: rgba(113,216,243,.11); background: rgba(8, 45, 68, .25); font-size: 10px; }
+#inventory-list li::before, #clues-list li::before { content: '›'; color: var(--gold); padding-right: 7px; }
+.overlay { background: radial-gradient(circle at 70% 50%, rgba(19, 129, 188, .20), transparent 35%), linear-gradient(110deg, rgba(1, 6, 14, .94), rgba(1, 8, 17, .7)); }
+.overlay::after { content: 'ORPHEUS / DECK 04 / LIFE SUPPORT OFFLINE'; position: absolute; bottom: 28px; left: 32px; color: rgba(142, 205, 225, .35); font: 9px 'Orbitron', sans-serif; letter-spacing: .2em; }
+.card, .modal-card { border-radius: 5px; background: linear-gradient(145deg, rgba(8, 31, 47, .97), rgba(2, 10, 20, .98)); box-shadow: 0 35px 120px rgba(0,0,0,.62), inset 0 1px rgba(174,235,255,.09), 0 0 0 1px rgba(55, 183, 226, .08); }
+.card::before { border-radius: 2px; border-color: rgba(113,216,243,.12); }
+.card h1 { font-size: clamp(34px, 5vw, 56px); letter-spacing: -.05em; }
+.card h1 em { text-shadow: 0 0 22px rgba(113,216,243,.32); }
+.card p { color: #9fb6c1; }
+.control-guide span { border-radius: 3px; background: rgba(110, 211, 241, .045); }
+#start-btn, .puzzle-confirm, #restart-btn { border-radius: 3px; background: linear-gradient(110deg, #a4efff, #40a5d7 72%, #24749e); box-shadow: 0 0 20px rgba(74, 194, 242, .18); text-transform: uppercase; letter-spacing: .08em; }
+.status-box { border-radius: 3px; background: rgba(2, 13, 23, .86); font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: .03em; }
+.modal { background: rgba(0, 5, 12, .78); }
+.modal-card { width: min(500px, 94vw); padding: 28px; }
+.modal-kicker { color: #6ea5bb; font: 9px 'Orbitron', sans-serif; letter-spacing: .2em; margin-bottom: 10px; }
+.modal-card h2 { font-size: 26px; letter-spacing: -.02em; }
+#puzzle-content { color: #b7cbd4; }
+.puzzle-intro { margin: 0; color: #93afbd; font-size: 12px; line-height: 1.65; }
+.puzzle-meta { display: flex; justify-content: space-between; margin: 18px 0 11px; color: #6d9db0; font: 9px 'Orbitron', sans-serif; letter-spacing: .12em; }
+.puzzle-meta .live-dot { margin-right: 5px; width: 5px; height: 5px; }
+.slide-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 8px; border: 1px solid rgba(113,216,243,.24); background: rgba(1, 12, 22, .82); box-shadow: inset 0 0 25px rgba(30, 147, 191, .08); }
+.slide-tile { position: relative; aspect-ratio: 1; border: 1px solid rgba(105, 226, 255, .35); border-radius: 3px; background: linear-gradient(145deg, #174a62, #0b2538 70%); color: #d7f6ff; cursor: pointer; box-shadow: inset 0 1px rgba(220, 252, 255, .16), 0 4px 10px rgba(0,0,0,.18); transition: transform 120ms ease, border-color 120ms ease, filter 120ms ease; }
+.slide-tile:hover { transform: translateY(-2px); border-color: #9eeeff; filter: brightness(1.2); }
+.slide-tile span { display: block; font: 700 clamp(24px, 6vw, 38px) 'Orbitron', sans-serif; text-shadow: 0 0 12px rgba(116, 227, 255, .46); }
+.slide-tile small { display: block; margin-top: 4px; color: #66b9d1; font: 7px 'Orbitron', sans-serif; letter-spacing: .18em; }
+.slide-tile.empty { border-style: dashed; background: repeating-linear-gradient(135deg, rgba(82, 178, 207, .08), rgba(82, 178, 207, .08) 4px, transparent 4px, transparent 8px); box-shadow: inset 0 0 18px rgba(60, 202, 240, .08); cursor: default; }
+.alignment-control { position: relative; display: flex; align-items: center; min-height: 76px; padding: 0 16px; border: 1px solid rgba(113,216,243,.24); background: repeating-linear-gradient(90deg, rgba(113,216,243,.05) 0 1px, transparent 1px 10%), rgba(1,12,22,.82); }
+.alignment-control::before { content: ''; position: absolute; top: 10px; bottom: 10px; left: 72%; border-left: 1px dashed #ffb452; opacity: .9; pointer-events: none; }
+.alignment-range { position: relative; z-index: 1; width: 100%; height: 24px; margin: 0; appearance: none; background: transparent; cursor: grab; touch-action: pan-y; }
+.alignment-range:active { cursor: grabbing; }
+.alignment-range::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(90deg, #24749e, #71d8f3); }
+.alignment-range::-moz-range-track { height: 3px; background: linear-gradient(90deg, #24749e, #71d8f3); }
+.alignment-range::-webkit-slider-thumb { width: 18px; height: 24px; margin-top: -10px; appearance: none; border: 1px solid #d5faff; border-radius: 2px; background: #71d8f3; box-shadow: 0 0 14px rgba(113,216,243,.75); }
+.alignment-range::-moz-range-thumb { width: 18px; height: 24px; border: 1px solid #d5faff; border-radius: 2px; background: #71d8f3; box-shadow: 0 0 14px rgba(113,216,243,.75); }
+.puzzle-confirm { justify-content: center; width: 100%; min-height: 44px; margin-top: 14px; padding: 0 14px; border: 1px solid #9deafa; color: #031420; font-size: 10px; font-weight: 700; cursor: pointer; transition: transform 160ms ease, filter 160ms ease; }
+.puzzle-hint { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #59899a; font: 8px 'Orbitron', sans-serif; letter-spacing: .13em; }
+.hint-line { height: 1px; flex: 1; background: rgba(113,216,243,.2); }
+@media (max-width: 680px) { #mission-strip { top: 10px; width: calc(100vw - 20px); gap: 12px; } .mission-state { font-size: 7px; gap: 5px; } #hud { top: 68px; } .overlay::after { display: none; } }

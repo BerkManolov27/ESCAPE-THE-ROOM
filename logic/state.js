@@ -22,12 +22,11 @@ function createInitialState() {
     inventory: [],
     clues: [],
     puzzles: {
-      oxygenLog: false,
-      powerLog: false,
-      navLog: false,
+      slideSolved: false,
+      alignmentSolved: false,
+      computerSolved: false,
       hatchUnlocked: false
     },
-    hatchCode: '549'
   };
 }
 

@@ -1,9 +1,8 @@
 function canInteractWithPuzzle(puzzleId) {
   if (puzzleId === 'floor_hatch') {
-    const recordsFound = ['oxygenLog', 'powerLog', 'navLog'].every((key) => gameState.puzzles[key]);
-    return recordsFound
+    return gameState.puzzles.computerSolved
       ? { allowed: true }
-      : { allowed: false, message: 'Люкът е без захранване. Намери трите телеметрични записа на станцията.' };
+      : { allowed: false, message: 'Launch authorization is missing. Solve both flight-computer puzzles first.' };
   }
   return { allowed: true };
 }
@@ -16,53 +15,31 @@ function evaluatePuzzleInteraction(puzzleId, payload = {}) {
       return { ok: false, type: 'error', message: access.message };
     }
 
-    if (String(payload.code || '').trim() !== gameState.hatchCode) {
-      gameState.attempts += 1;
-      return { ok: false, type: 'error', message: 'Грешен код. Подреди отговорите: O₂ → енергиен контур → орбита.' };
-    }
-
     gameState.puzzles.hatchUnlocked = true;
     gameState.escaped = true;
-    return { ok: true, type: 'solved', message: 'Люкът се отваря! Скачаш в спасителната капсула и напускаш станцията.' };
+    return { ok: true, type: 'solved', message: 'Escape pod launched. You are clear of the ship.' };
   }
 
-  const records = {
-    oxygen_terminal: {
-      key: 'oxygenLog',
-      item: ['oxygen_record', 'Кислороден запис'],
-      clue: 'ЖИВОТОПОДДРЪЖКА · O₂ резерв: 2 + 3 = ? · Първа цифра на кода.',
-      message: 'Намерена е телеметрията на кислородната система.'
-    },
-    power_terminal: {
-      key: 'powerLog',
-      item: ['power_record', 'Запис от енергийния контур'],
-      clue: 'ЕНЕРГИЕН КОНТУР · Сплитане на бобината: 8 ÷ 2 = ? · Втора цифра на кода.',
-      message: 'Намерена е телеметрията на енергийния контур.'
-    },
-    nav_terminal: {
-      key: 'navLog',
-      item: ['nav_record', 'Орбитален навигационен запис'],
-      clue: 'НАВИГАЦИЯ · Последният орбитален вектор е 3² = ? · Трета цифра на кода.',
-      message: 'Намерена е телеметрията на навигационния модул.'
-    }
-  };
-
-  const record = records[puzzleId];
-  if (!record) {
+  if (puzzleId !== 'flight_computer') {
     gameState.attempts += 1;
-    return { ok: false, type: 'error', message: 'Този обект не отговаря.' };
+    return { ok: false, type: 'error', message: 'This ship system is not responding.' };
   }
 
-  if (gameState.puzzles[record.key]) {
-    return { ok: true, type: 'info', message: 'Записът вече е добавен към корабния дневник.' };
+  if (payload.stage === 'slide') {
+    gameState.puzzles.slideSolved = true;
+    addInventoryItem('power_relay', 'Power relay');
+    markPuzzleSolved('slideSolved', 'Power relay restored at the flight computer.');
+    return { ok: true, type: 'solved', message: 'Power relay aligned. Continue with the navigation calibration.' };
   }
 
-  addInventoryItem(record.item[0], record.item[1]);
-  markPuzzleSolved(record.key, record.clue);
-  const allFound = ['oxygenLog', 'powerLog', 'navLog'].every((key) => gameState.puzzles[key]);
-  return {
-    ok: true,
-    type: 'solved',
-    message: allFound ? `${record.message} Всички записи са събрани — кодът за люка вече може да бъде въведен.` : record.message
-  };
+  if (payload.stage === 'alignment' && gameState.puzzles.slideSolved && Number(payload.value) === 72) {
+    gameState.puzzles.alignmentSolved = true;
+    gameState.puzzles.computerSolved = true;
+    addInventoryItem('navigation_array', 'Navigation array');
+    markPuzzleSolved('alignmentSolved', 'Navigation array calibrated at the flight computer.');
+    return { ok: true, type: 'solved', message: 'Navigation calibrated. Leave the computer and reach the escape pod.' };
+  }
+
+  gameState.attempts += 1;
+  return { ok: false, type: 'error', message: 'Calibration rejected. Match the target before confirming.' };
 }

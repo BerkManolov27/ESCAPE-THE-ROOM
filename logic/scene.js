@@ -93,44 +93,45 @@ function addStationLabel(text, position, color = '#b9e8ff') {
   return label;
 }
 
-function makeTerminal(id, title, hint, position, facing, accent) {
+function makeFlightComputer() {
   const { scene } = sceneContext;
-  const shellMaterial = new THREE.MeshStandardMaterial({ color: 0x172b3b, metalness: 0.78, roughness: 0.3 });
-  const screenMaterial = new THREE.MeshStandardMaterial({
-    color: accent,
-    emissive: accent,
-    emissiveIntensity: 0.72,
+  const metal = new THREE.MeshStandardMaterial({ color: 0x172b3b, metalness: 0.78, roughness: 0.3 });
+  const screen = new THREE.MeshStandardMaterial({
+    color: 0x1687ad,
+    emissive: 0x087ca6,
+    emissiveIntensity: 0.9,
     metalness: 0.15,
     roughness: 0.25
   });
-  const shell = new THREE.Group();
-  shell.position.set(...position);
-  shell.rotation.y = facing;
-  const casing = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.95, 0.18), shellMaterial);
-  casing.castShadow = true;
-  shell.add(casing);
-  const screen = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.53, 0.035), screenMaterial);
-  screen.position.set(0, 0.12, 0.11);
-  shell.add(screen);
-  for (let index = 0; index < 3; index += 1) {
-    const indicator = new THREE.Mesh(
-      new THREE.SphereGeometry(0.035, 10, 8),
-      new THREE.MeshBasicMaterial({ color: index === 0 ? accent : 0x547080 })
-    );
-    indicator.position.set(-0.25 + index * 0.25, -0.27, 0.12);
-    shell.add(indicator);
+
+  addBox(scene, [2.2, 0.14, 0.82], [0, 0.88, 0.45], metal);
+  addBox(scene, [0.12, 0.72, 0.12], [-0.88, 0.48, 0.45], metal);
+  addBox(scene, [0.12, 0.72, 0.12], [0.88, 0.48, 0.45], metal);
+
+  const display = addBox(scene, [1.32, 0.92, 0.12], [0, 1.48, 0.1], metal);
+  addBox(scene, [1.12, 0.68, 0.035], [0, 1.49, 0.17], screen);
+  for (let index = 0; index < 4; index += 1) {
+    addBox(scene, [0.12, 0.035, 0.04], [-0.42 + index * 0.28, 1.02, 0.01], screen);
   }
-  scene.add(shell);
-  const interactive = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.95, 0.2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 }));
-  interactive.position.copy(shell.position);
-  interactive.rotation.y = facing;
+  const interactive = new THREE.Mesh(
+    new THREE.BoxGeometry(1.45, 1.05, 0.2),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 })
+  );
+  interactive.position.copy(display.position);
   scene.add(interactive);
-  registerInteractive(interactive, id, title, hint);
-  const forward = new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing));
-  const labelPosition = shell.position.clone().add(forward.multiplyScalar(0.13));
-  labelPosition.y += 0.45;
-  const label = addStationLabel(title.toUpperCase(), [labelPosition.x, labelPosition.y, labelPosition.z], `#${new THREE.Color(accent).getHexString()}`);
-  label.rotation.y = facing;
+  registerInteractive(interactive, 'flight_computer', 'Flight computer', 'Sit down and restore the ship systems');
+
+  const chair = new THREE.Group();
+  chair.position.set(0, 0, 1.75);
+  chair.add(new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.16, 0.72), metal));
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.9, 0.14), metal);
+  back.position.set(0, 0.5, 0.3);
+  chair.add(back);
+  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.52, 12), metal);
+  pedestal.position.y = -0.32;
+  chair.add(pedestal);
+  scene.add(chair);
+  addStationLabel('FLIGHT COMPUTER · PILOT SEAT', [0, 2.15, 0.12], '#71d8f3');
 }
 
 function createStars() {
@@ -186,7 +187,8 @@ function buildRoomObjects() {
     { minX: -4.5, maxX: 4.5, minZ: -4.7, maxZ: -4.35 },
     { minX: -4.5, maxX: 4.5, minZ: 4.35, maxZ: 4.7 },
     { minX: -4.7, maxX: -4.35, minZ: -4.5, maxZ: 4.5 },
-    { minX: 4.35, maxX: 4.7, minZ: -4.5, maxZ: 4.5 }
+    { minX: 4.35, maxX: 4.7, minZ: -4.5, maxZ: 4.5 },
+    { minX: -1.1, maxX: 1.1, minZ: 0.02, maxZ: 0.86 }
   );
 
   // Pressure-hull ribs and illuminated deck guidance.
@@ -197,7 +199,7 @@ function buildRoomObjects() {
   addBox(scene, [0.12, 0.025, 5.2], [-0.8, 0.025, 0.1], cyan);
   addBox(scene, [0.12, 0.025, 5.2], [0.8, 0.025, 0.1], cyan);
 
-  // A viewport and the last open escape pod, framed at the far end of the module.
+  // A viewport and the escape pod, framed at the far end of the module.
   addBox(scene, [3.15, 1.15, 0.09], [0, 2.38, -4.31], trim);
   addBox(scene, [2.95, 0.95, 0.08], [0, 2.38, -4.245], new THREE.MeshBasicMaterial({ color: 0x04152c }));
   const stars = new THREE.Points(
@@ -221,15 +223,12 @@ function buildRoomObjects() {
   addBox(scene, [1.35, 2.05, 0.08], [0, 1.3, -4.06], trim);
   addBox(scene, [0.035, 1.72, 0.025], [0, 1.3, -4.005], cyan);
   addBox(scene, [0.28, 0.08, 0.06], [0, 2.16, -4.0], amber);
-  registerInteractive(podDoor, 'floor_hatch', 'Панел за старт на капсулата', 'Намери трите системни записа и въведи кода');
-  addStationLabel('КАПСУЛА 01 · ЕВАКУАЦИЯ', [0, 2.76, -4.04], '#ffb452');
+  registerInteractive(podDoor, 'floor_hatch', 'Escape pod', 'Run to the pod after restoring the flight computer');
+  addStationLabel('ESCAPE POD 01 · LAUNCH', [0, 2.76, -4.04], '#ffb452');
 
-  // Three service terminals hide one digit each in their subsystem logs.
-  makeTerminal('oxygen_terminal', 'Жизнена поддръжка', 'Запис за първата цифра на кода', [-4.05, 1.55, -1.65], Math.PI / 2, 0x46d5ca);
-  makeTerminal('power_terminal', 'Енергиен контур', 'Запис за втората цифра на кода', [4.05, 1.55, -1.65], -Math.PI / 2, 0xffb452);
-  makeTerminal('nav_terminal', 'Орбитална навигация', 'Запис за третата цифра на кода', [-2.15, 1.55, -3.72], Math.PI, 0x77aaff);
+  makeFlightComputer();
 
-  // Wall-mounted service lights make the chamber read as an inhabited station.
+  // Wall-mounted service lights make the ship's chamber feel lived in.
   for (const [x, z, material] of [[-3.85, 2.75, cyan], [3.85, 2.75, amber], [-3.85, -3.3, cyan], [3.85, -3.3, amber]]) {
     const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 10), material);
     beacon.position.set(x, 2.9, z);

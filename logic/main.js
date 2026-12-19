@@ -5,7 +5,7 @@ function initGame() {
   initScene(container);
   registerGameEvents();
   renderUI();
-  setStatus('Натисни „Стартирай мисията“, за да влезеш в орбиталната станция.');
+  setStatus('Press “Enter the ship” to begin the escape protocol.');
   lastFrameTime = performance.now();
   requestAnimationFrame(gameLoop);
 }
@@ -29,7 +29,7 @@ function startOrRestartGame() {
   }
 
   renderUI();
-  setStatus('Мис Иванжела вече е избягала. Намери трите системни записа и активирай спасителната капсула.');
+  setStatus('Sit at the flight computer, restore the ship systems, then run to the escape pod.');
 }
 
 function gameLoop(timestamp) {
@@ -60,12 +60,10 @@ function renderUI() {
   const inventoryCount = document.getElementById('inventory-count');
   const clueCount = document.getElementById('clue-count');
   if (inventoryCount) inventoryCount.textContent = String(gameState.inventory.length);
-  if (clueCount) clueCount.textContent = String(gameState.clues.length);
-
   inventoryList.innerHTML = '';
   if (gameState.inventory.length === 0) {
     const emptyLi = document.createElement('li');
-    emptyLi.textContent = 'Няма събрани предмети';
+    emptyLi.textContent = 'No systems restored';
     inventoryList.appendChild(emptyLi);
   } else {
     gameState.inventory.forEach((item) => {
@@ -76,20 +74,28 @@ function renderUI() {
     });
   }
 
+  const objectives = [
+    { label: 'Restore the power relay', complete: gameState.puzzles.slideSolved },
+    { label: 'Calibrate navigation', complete: gameState.puzzles.computerSolved },
+    { label: 'Reach the escape pod', complete: gameState.escaped }
+  ];
   cluesList.innerHTML = '';
-  gameState.clues.forEach((clue, index) => {
+  objectives.forEach((objective, index) => {
     const li = document.createElement('li');
     li.dataset.clueIndex = String(index);
-    li.textContent = clue;
+    li.textContent = `${objective.complete ? '✓' : '○'} ${objective.label}`;
     cluesList.appendChild(li);
   });
+  if (clueCount) {
+    clueCount.textContent = `${objectives.filter((objective) => objective.complete).length}/${objectives.length}`;
+  }
 
   if (gameState.escaped) {
     if (document.pointerLockElement) {
       document.exitPointerLock();
     }
-    const solvedCount = Object.values(gameState.puzzles).filter(Boolean).length;
-    endSummary.textContent = `Време: ${gameState.elapsedSeconds} сек | Решени механизми: ${solvedCount} | Неуспешни опити: ${gameState.attempts}`;
+    const solvedCount = objectives.filter((objective) => objective.complete).length;
+    endSummary.textContent = `Time: ${gameState.elapsedSeconds}s | Objectives complete: ${solvedCount}/3 | Failed attempts: ${gameState.attempts}`;
     endScreen.classList.remove('hidden');
   } else {
     endScreen.classList.add('hidden');

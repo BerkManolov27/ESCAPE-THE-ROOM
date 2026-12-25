@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 190">
+ <defs>
+  <pattern id="grid" width="27" height="27" patternUnits="userSpaceOnUse"><path d="M27 0H0V27" stroke="#54665f" fill="none" stroke-width=".7"/></pattern>
+  <pattern id="stars" width="168" height="113" patternUnits="userSpaceOnUse" fill="#ddd8bd"><circle cx="26" cy="5" r=".8"/><circle cx="83" cy="32" r="1.5"/><circle cx="121" cy="20" r=".9"/><circle cx="6" cy="49" r="1"/><circle cx="74" cy="99" r=".8"/><circle cx="136" cy="103" r="1.2"/><circle cx="47" cy="88" r="1.8"/><circle cx="57" cy="65" r=".7"/><circle cx="101" cy="60" r=".7"/><circle cx="166" cy="89" r="1"/></pattern>
+ </defs>
+ <path fill="#202f30" d="M0 0h540v190H0z"/><path fill="url(#grid)" d="M0 0h540v190H0z"/><path fill="url(#stars)" d="M0 0h540v190H0z"/>
+ <g fill="none" stroke="#c1c6a9" stroke-width=".9" opacity=".8" transform="rotate(-18 260 107)"><ellipse cx="198" cy="97" rx="211" ry="81"/><ellipse cx="198" cy="97" rx="113" ry="49"/><ellipse cx="198" cy="97" rx="285" ry="126" stroke-dasharray="4 4"/></g>
+ <path stroke="#ecc78e" fill="none" stroke-dasharray="5 4" d="m54 157 55-62 42-9 49-46 70 42"/>
+ <g fill="#e1cf9d"><circle cx="54" cy="157" r="4"/><circle cx="109" cy="95" r="3"/><circle cx="151" cy="86" r="4"/><circle cx="200" cy="40" r="3"/></g>
+ <g fill="none" stroke="#f08e55"><circle cx="270" cy="82" r="34" stroke-dasharray="2 4"/><circle cx="270" cy="82" r="28"/><circle cx="270" cy="82" r="14"/><path d="M270 42v26m0 28v26M230 82h26m28 0h26"/></g>
+ <g font-family="monospace" font-size="10" fill="#e2dbbe" letter-spacing="1"><text x="20" y="24">ORP / 05</text><text x="66" y="167">ORIGIN</text><text x="367" y="60">SIGNAL LOST</text><text x="447" y="174">AZ 071°</text></g>
+ <path fill="none" stroke="#cf976c" d="M306 75h25l23-18h9"/>
+</svg>

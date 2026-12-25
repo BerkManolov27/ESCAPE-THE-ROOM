@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 186">
+ <defs>
+  <linearGradient id="frame" x2="0" y2="1"><stop stop-color="#777b72"/><stop offset="1" stop-color="#434941"/></linearGradient>
+  <linearGradient id="pipe" x2="0" y2="1"><stop stop-color="#353932"/><stop offset=".24" stop-color="#ddd4b8"/><stop offset=".55" stop-color="#999884"/><stop offset=".88" stop-color="#3d4139"/><stop offset="1" stop-color="#676a5f"/></linearGradient>
+  <linearGradient id="paint" x2="0" y2="1"><stop stop-color="#e78c63"/><stop offset=".28" stop-color="#bc5332"/><stop offset=".85" stop-color="#922a12"/><stop offset="1" stop-color="#cc5e36"/></linearGradient>
+  <g id="coupling"><path fill="url(#pipe)" stroke="#262824" d="M0 47h28v68H0z"/><path fill="url(#pipe)" stroke="#262824" d="M4 39h10v84H4zM16 39h9v84h-9z"/></g>
+  <g id="wheel" fill="none" stroke-width="14"><path d="m0 0 42 43M0 0l-42 43M0 0v-61"/><circle r="61"/></g>
+ </defs>
+ <path fill="url(#frame)" d="M0 0h540v186H0z"/><path d="M0 57h540v50H0z" fill="url(#pipe)" stroke="#242825"/>
+ <use href="#coupling" x="143"/><use href="#coupling" x="369"/>
+ <path fill="url(#pipe)" stroke="#272a26" d="M228 39h84v83h-84z"/>
+ <g transform="translate(270 79)">
+  <use href="#wheel" stroke="#242a20" transform="translate(3 5)"/><use href="#wheel" stroke="url(#paint)"/>
+  <circle r="20" fill="#732710"/><circle r="18" fill="url(#paint)"/><path d="M-9-5 0-10 9-5 9 5 0 10-9 5z" fill="url(#pipe)" stroke="#353832"/>
+ </g>
+ <g font-size="12" font-family="monospace" fill="#f3e5c7" letter-spacing="2"><text x="40" y="38">INLET</text><text x="426" y="38">VENT</text></g>
+ <path d="M58 132h44l-9-8m9 8-9 8m338-8h44l-9-8m9 8-9 8" stroke="#f1ddba" fill="none" stroke-width="3"/>
+</svg>

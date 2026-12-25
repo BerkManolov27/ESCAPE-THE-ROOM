@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orpheus · Settings</title>
+  <link rel="stylesheet" href="settings.css">
+  <script defer src="../logic/settings.js"></script>
+</head>
+<body>
+<main>
+  <header>◈ &nbsp; ORPHEUS &nbsp; / &nbsp; FLIGHT SYSTEMS</header><p><a style="color:#354e43" href="index.html">← Return to Last Orbit</a></p>
+  <h1>Settings</h1>
+  <div class="grid">
+    <form>
+      <label>Sound volume <output for="volume"></output>
+        <input id="volume" type="range" value="40">
+      </label>
+      <label>Mouse sensitivity <output for="speed"></output>
+        <input id="speed" type="range" min="1" max="20" value="10">
+      </label>
+      <label>Brightness <output for="light"></output>
+        <input id="light" type="range" min="50" max="150" value="100">
+      </label>
+      <label>Invert vertical axis <input type="checkbox" id="invert"></label>
+      <label>Show crosshair <input type="checkbox" id="aim" checked></label>
+      <footer><button type="reset">Reset</button><button type="submit">Save settings</button></footer>
+      <p role="status"></p>
+    </form>
+    <aside>
+      <div id="sky">
+        <div class="planet"></div>
+        <span id="cursor">＋</span>
+      </div>
+      <h2>Calibration</h2>
+      <p>Move your pointer across the viewport to test aiming.</p>
+      <button id="test">▷ &nbsp; Test sound</button>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

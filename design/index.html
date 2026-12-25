@@ -1,74 +1,19 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ORPHEUS // Escape Protocol</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orpheus • Last Orbit • The Echo Protocol</title>
+<link rel="icon" href="insignia.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="film.css">
+<script type="module" src="../logic/main.js"></script>
 </head>
 <body>
-  <div id="start-screen" class="overlay">
-    <div class="card">
-      <div class="eyebrow"><span class="eyebrow-dot"></span> ORPHEUS // DEEP-SPACE VESSEL</div>
-      <h1>Alone in the cosmos.<br /><em>Find your way home.</em></h1>
-      <p>Your ship is powerless and drifting through deep space. Sit at its only flight computer, solve the hands-on system puzzles, then run to the escape pod and launch.</p>
-      <div class="control-guide" aria-label="Controls">
-        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</span>
-        <span><kbd>Mouse</kbd> look</span>
-        <span><kbd>Click</kbd> / <kbd>E</kbd> interact</span>
-      </div>
-      <button id="start-btn" type="button"><span>Enter the ship</span><b aria-hidden="true">↗</b></button>
-      <div class="card-footnote">ORPHEUS VESSEL · EMERGENCY EVACUATION</div>
-    </div>
-  </div>
-
-  <div id="scene-container"></div>
-
-  <div id="crosshair" aria-hidden="true">+</div>
-  <div id="interaction-prompt" aria-live="polite"></div>
-
-  <div id="mission-strip" aria-label="Mission status">
-    <div class="mission-brand"><span class="brand-mark">◈</span><span>ORPHEUS <small>SCIENCE VESSEL</small></span></div>
-    <div class="mission-state"><span class="signal-dot"></span><span>HULL INTEGRITY <b>71%</b></span><i></i><span>O₂ <b>18:42</b></span></div>
-  </div>
-
-  <aside id="hud">
-    <section id="inventory-panel">
-      <h2><span class="panel-icon">◇</span> SYSTEMS RESTORED <span id="inventory-count">0</span></h2>
-      <ul id="inventory-list"></ul>
-    </section>
-
-    <section id="clues-panel">
-      <h2><span class="panel-icon">✧</span> MISSION OBJECTIVES <span id="clue-count">0/3</span></h2>
-      <ul id="clues-list"></ul>
-    </section>
-  </aside>
-
-  <div id="status-message" class="status-box" aria-live="polite"></div>
-
-  <div id="puzzle-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div id="puzzle-card" class="modal-card">
-      <button id="close-puzzle-btn" type="button">✕</button>
-      <div class="modal-kicker">FLIGHT COMPUTER // PILOT SEAT</div>
-      <h2 id="puzzle-title">Flight computer</h2>
-      <div id="puzzle-content"></div>
-    </div>
-  </div>
-
-  <div id="end-screen" class="overlay hidden">
-    <div class="card">
-      <h1>You made it.</h1>
-      <p id="end-summary">The escape pod is clear and heading for a safe orbit.</p>
-      <button id="restart-btn" type="button">Start a new mission</button>
-    </div>
-  </div>
-
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-  <script src="../logic/state.js"></script>
-  <script src="../logic/scene.js"></script>
-  <script src="../logic/controls.js"></script>
-  <script src="../logic/events.js"></script>
-  <script src="../logic/puzzles.js"></script>
-  <script src="../logic/main.js"></script>
-</body>
-</html>
+<canvas id="world"></canvas>
+<section id="hud" hidden>
+<div id="task"></div><div id="clock"></div><div id="status">SYSTEMS　<span id="total"></span><progress id="progress" max="15" value="0"></progress></div>
+<div id="aim">+</div><div id="prompt"></div>
+<div id="help"><kbd>WASD</kbd> MOVE <kbd>E</kbd> USE <kbd>I</kbd> LOG <kbd>P</kbd> PAUSE</div>
+</section>
+<div id="overlay"><article id="panel">Starting flight systems…</article></div>
+</body></html>
